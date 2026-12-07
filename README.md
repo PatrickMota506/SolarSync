@@ -2,17 +2,37 @@
 
 **Use a energia do sol na hora certa.**
 
-Sistema em C (padrão C99) com interface de terminal para orientar o consumo de energia em residências com painéis solares. O programa simula a geração solar hora a hora, compara com o consumo base da casa e recomenda os melhores horários para ligar aparelhos flexíveis, reduzindo o gasto na conta de luz sem diminuir o uso.
+Sistema para orientar e monitorar o consumo de energia em residências com painéis solares. O projeto conta com:
+- **Dashboard Web de Monitoramento (v2.0 — Node.js):** interface gráfica responsiva para **notebook e celular** em tema *dark* (preto, branco e amarelo solar), com atualização em tempo real, curva de 24h interativa, controle direto de aparelhos e preparação modular para futura integração com hardware.
+- **Versão de Terminal (v1.0 — C99):** simulador original em linha de comando com semáforo em cores ANSI.
 
-Projeto Final da disciplina **Engenharia de Sistemas**.
+---
 
-## Principais recursos
+## Como rodar o Dashboard Web (Node.js)
 
-- **Painel do dia (hora a hora):** exibe geração solar, consumo base, saldo, tarifa e gráfico em barras no terminal com semáforo em cores ANSI (**verde** = use mais, **amarelo** = moderado, **vermelho** = use menos).
-- **Semáforo agora:** lê o relógio do computador, mostra a situação da hora atual, indica as próximas janelas verde e vermelha e responde se um aparelho específico pode ser ligado no momento.
-- **Melhores horários:** usa um algoritmo guloso (ordenando os aparelhos flexíveis da maior para a menor potência) para sugerir o horário de menor custo para cada equipamento.
-- **Relatório de economia:** compara o cenário de hábito atual com o cenário otimizado em kWh, cobertura solar e custo diário, mensal e anual.
-- **Cadastro e persistência:** permite adicionar ou remover aparelhos, ajustar potência dos painéis (kWp), eficiência, tarifa, horário de ponta e clima, salvando tudo automaticamente em `dados_solarsync.txt`.
+Requisitos: **Node.js 18+** (sem necessidade de instalar dependências externas).
+
+```bash
+npm start
+```
+
+- **No Notebook:** abra `http://localhost:3000`
+- **No Celular (mesma rede Wi-Fi):** abra o endereço da rede local exibido no terminal ou no menu **Ajustes** do painel (ex.: `http://192.168.x.x:3000`).
+
+Para rodar os testes automatizados do motor e da API:
+
+```bash
+npm test
+```
+
+### Principais recursos do Dashboard Web
+
+- **Visual limpo e direto:** filtra dados técnicos desnecessários e destaca apenas o que importa para a decisão do usuário (orientação do momento, geração atual, consumo atual, cobertura solar e economia mensal).
+- **Gráfico interativo 24h:** compara a curva de geração solar com o consumo recomendado e indica a faixa de horário de ponta.
+- **Controle em tempo real (Notebook e Celular):** permite ligar/desligar, adicionar, editar ou remover aparelhos com sincronização imediata via *Server-Sent Events* (SSE).
+- **Simulação rápida de horário e clima:** permite alternar entre o relógio em tempo real ou qualquer horário do dia (ex.: pico das 12h) e testar dias ensolarados, parcialmente nublados ou nublados.
+
+---
 
 ## Resultados na simulação padrão
 
@@ -25,23 +45,14 @@ Cenário de referência (5 kWp, eficiência de 80%, tarifa de R$ 0,90/kWh, ponta
 | Cobertura solar | 22,0% | 78,0% |
 | Custo diário | R$ 18,06 | R$ 3,57 |
 
-*Nota: os números acima vêm de uma simulação com parâmetros de exemplo para orientar o horário de uso, não de medições reais.*
+---
 
-## Como compilar e executar
+## Como compilar e executar a versão CLI (C99)
 
-Requisitos: compilador C (GCC ou compatível) e terminal com suporte a UTF-8 e cores ANSI.
-
-**Linux / macOS / WSL (com `make`):**
+**Linux / macOS / WSL:**
 
 ```bash
 make
-./solarsync
-```
-
-**Sem `make`:**
-
-```bash
-gcc -Wall -Wextra -std=c99 -O2 -o solarsync solarsync.c -lm
 ./solarsync
 ```
 
@@ -53,15 +64,20 @@ chcp 65001
 solarsync.exe
 ```
 
-Para detalhes completos de uso de cada opção do menu e solução de problemas, consulte o [Manual do Usuário](MANUAL.md).
+---
 
 ## Estrutura e documentos do projeto
 
-| Arquivo | Descrição |
+| Caminho | Descrição |
 |---|---|
-| [`solarsync.c`](solarsync.c) | Código-fonte principal em C99 (interface, otimização, modelo de energia, persistência e validação de entrada) |
-| [`DOCUMENTACAO.md`](DOCUMENTACAO.md) | Documentação técnica completa: requisitos (RF01–RF09, RNF01–RNF05), casos de uso, arquitetura, modelo matemático, algoritmo e testes |
-| [`MANUAL.md`](MANUAL.md) | Manual do usuário com instruções de compilação, uso passo a passo de cada tela e perguntas frequentes |
-| [`APRESENTACAO.md`](APRESENTACAO.md) | Roteiro da apresentação individual (11 slides, demonstração ao vivo e perguntas prováveis) |
-| [`MARKETING.md`](MARKETING.md) | Material opcional de divulgação (pitch de 30 segundos, mensagens e ideias de peças) |
-| `Makefile` | Automação de compilação do executável |
+| [`src/server.js`](src/server.js) | Servidor HTTP em Node.js com API REST e sincronização em tempo real (SSE) |
+| [`src/engine.js`](src/engine.js) | Motor matemático de energia, otimização gulosa e preparação de indicadores do painel |
+| [`src/store.js`](src/store.js) | Persistência local automática do estado e aparelhos (`data/state.json`) |
+| [`src/hardwareAdapter.js`](src/hardwareAdapter.js) | Interface desacoplada preparada para futura integração com hardware físico |
+| [`public/`](public/) | Interface gráfica Web responsiva (HTML, CSS Dark/Branco/Amarelo e JS) |
+| [`docs/RELATORIO_ARQUITETURA_V2.md`](docs/RELATORIO_ARQUITETURA_V2.md) | Relatório de projeto da v2.0 e análise de viabilidade técnica, elétrica e regulatória |
+| [`solarsync.c`](solarsync.c) | Código-fonte original da versão de terminal em C99 |
+| [`DOCUMENTACAO.md`](DOCUMENTACAO.md) | Documentação técnica inicial de Engenharia de Sistemas |
+| [`MANUAL.md`](MANUAL.md) | Manual do usuário da versão de terminal |
+| [`APRESENTACAO.md`](APRESENTACAO.md) | Roteiro de apresentação do projeto |
+| [`MARKETING.md`](MARKETING.md) | Material opcional de divulgação |
