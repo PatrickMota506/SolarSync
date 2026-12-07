@@ -1,3 +1,5 @@
 ﻿solarsync
 solarsync.exe
 dados_solarsync.txt
+node_modules/
+data/state.json
