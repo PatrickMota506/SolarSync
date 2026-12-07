@@ -76,6 +76,7 @@ solarsync.exe
 | [`src/hardwareAdapter.js`](src/hardwareAdapter.js) | Interface desacoplada preparada para futura integração com hardware físico |
 | [`public/`](public/) | Interface gráfica Web responsiva (HTML, CSS Dark/Branco/Amarelo e JS) |
 | [`docs/RELATORIO_ARQUITETURA_V2.md`](docs/RELATORIO_ARQUITETURA_V2.md) | Relatório de projeto da v2.0 e análise de viabilidade técnica, elétrica e regulatória |
+| [`docs/REGISTRO_INTERACOES_IA.md`](docs/REGISTRO_INTERACOES_IA.md) | Registro completo dos prompts e respostas de desenvolvimento para entrega acadêmica |
 | [`solarsync.c`](solarsync.c) | Código-fonte original da versão de terminal em C99 |
 | [`DOCUMENTACAO.md`](DOCUMENTACAO.md) | Documentação técnica inicial de Engenharia de Sistemas |
 | [`MANUAL.md`](MANUAL.md) | Manual do usuário da versão de terminal |
