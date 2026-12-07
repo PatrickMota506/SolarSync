@@ -56,6 +56,12 @@ test('API REST permite consultar dashboard e ligar/desligar aparelhos em tempo r
     assert.equal(res2.status, 200);
     const data2 = await res2.json();
     assert.ok(Math.abs(data2.kpis.consumptionNowKw - (baseConsumption + 1.8)) < 0.02);
+
+    const htmlRes = await fetch(`${baseUrl}/`);
+    assert.equal(htmlRes.status, 200);
+    const html = await htmlRes.text();
+    assert.ok(html.includes('SolarSync'));
+    assert.ok(html.includes('styles.css'));
   } finally {
     await new Promise((resolve) => server.close(resolve));
   }

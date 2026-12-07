@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B0D11" />
+  <title>SolarSync — Monitoramento Solar</title>
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Topo minimalista -->
+    <header class="topbar">
+      <div class="brand">
+        <img src="/icon.svg" alt="SolarSync" class="brand-icon" />
+        <div>
+          <div class="brand-title-row">
+            <span class="brand-name">SolarSync</span>
+            <span class="live-pill" id="liveIndicator" title="Sincronizado em tempo real">
+              <span class="live-dot"></span>Ao vivo
+            </span>
+          </div>
+          <p class="brand-subtitle">Energia solar na hora certa</p>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <!-- Seletor rápido de clima -->
+        <div class="segmented" role="group" aria-label="Clima de hoje">
+          <button type="button" class="seg-btn" data-weather="0">☀ Sol</button>
+          <button type="button" class="seg-btn" data-weather="1">⛅ Parcial</button>
+          <button type="button" class="seg-btn" data-weather="2">☁ Nublado</button>
+        </div>
+
+        <!-- Seletor discreto para visualizar qualquer hora do dia -->
+        <label class="select-wrap" title="Alternar entre hora atual ou simular horário do dia">
+          <select id="hourSelect" aria-label="Horário exibido">
+            <option value="real">Agora (Tempo real)</option>
+            <option value="7">Simular 07:00</option>
+            <option value="9">Simular 09:00</option>
+            <option value="12">Simular 12:00 (Pico)</option>
+            <option value="15">Simular 15:00</option>
+            <option value="19">Simular 19:00 (Ponta)</option>
+            <option value="22">Simular 22:00</option>
+          </select>
+        </label>
+
+        <button type="button" class="btn-ghost" id="openSettingsBtn" aria-label="Ajustes do sistema">
+          Ajustes
+        </button>
+      </div>
+    </header>
+
+    <!-- Banner de orientação imediata -->
+    <section class="status-banner" id="statusBanner" data-level="moderate">
+      <div class="status-banner-main">
+        <span class="status-indicator" aria-hidden="true"></span>
+        <div>
+          <h1 class="status-headline" id="statusHeadline">Carregando painel...</h1>
+          <p class="status-subheadline" id="statusSubheadline">Conectando ao servidor de monitoramento.</p>
+        </div>
+      </div>
+      <div class="status-meta">
+        <span class="meta-chip" id="clockChip">--:--</span>
+        <span class="meta-chip meta-chip-muted" id="weatherChip">--</span>
+      </div>
+    </section>
+
+    <!-- 4 Indicadores principais -->
+    <section class="kpi-grid" aria-label="Indicadores principais">
+      <article class="kpi-card">
+        <span class="kpi-label">Geração Solar Agora</span>
+        <div class="kpi-value-row">
+          <strong class="kpi-value" id="kpiGen">0,00</strong>
+          <span class="kpi-unit">kW</span>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="genProgress" style="width: 0%"></div>
+        </div>
+        <span class="kpi-foot" id="kpiGenFoot">Capacidade máx. 4,0 kW</span>
+      </article>
+
+      <article class="kpi-card">
+        <span class="kpi-label">Consumo Agora</span>
+        <div class="kpi-value-row">
+          <strong class="kpi-value" id="kpiCons">0,00</strong>
+          <span class="kpi-unit">kW</span>
+        </div>
+        <span class="kpi-foot" id="kpiConsFoot">0 aparelhos ligados</span>
+      </article>
+
+      <article class="kpi-card">
+        <span class="kpi-label">Aproveitamento Solar</span>
+        <div class="kpi-value-row">
+          <strong class="kpi-value" id="kpiCov">0%</strong>
+        </div>
+        <span class="kpi-foot">Seguindo os horários sugeridos</span>
+      </article>
+
+      <article class="kpi-card kpi-card-highlight">
+        <span class="kpi-label">Economia Estimada</span>
+        <div class="kpi-value-row">
+          <strong class="kpi-value kpi-value-yellow" id="kpiSaveMonth">R$ 0</strong>
+          <span class="kpi-unit">/mês</span>
+        </div>
+        <span class="kpi-foot" id="kpiSaveDay">R$ 0,00 por dia</span>
+      </article>
+    </section>
+
+    <!-- Área principal: Curva 24h + Controle de Aparelhos -->
+    <main class="main-grid">
+      <!-- Gráfico limpo do dia -->
+      <section class="panel chart-panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Geração vs. Consumo no Dia</h2>
+            <p class="panel-subtitle">Passe o cursor ou toque no gráfico para consultar cada horário</p>
+          </div>
+          <div class="chart-legend">
+            <span class="legend-item"><i class="legend-dot legend-solar"></i>Geração Solar</span>
+            <span class="legend-item"><i class="legend-dot legend-load"></i>Consumo Ideal</span>
+          </div>
+        </div>
+
+        <div class="chart-container" id="chartContainer">
+          <svg id="dayChart" viewBox="0 0 680 250" preserveAspectRatio="none" role="img" aria-label="Curva de 24 horas de geração solar e consumo"></svg>
+          <div class="chart-tooltip" id="chartTooltip" hidden></div>
+        </div>
+
+        <div class="window-strip">
+          <div class="window-box">
+            <span class="window-label">Melhor janela para usar</span>
+            <strong class="window-value text-yellow" id="bestWindowVal">--</strong>
+          </div>
+          <div class="window-box">
+            <span class="window-label">Horário de tarifa cara</span>
+            <strong class="window-value" id="avoidWindowVal">--</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- Lista e acionamento de aparelhos -->
+      <section class="panel appliances-panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Aparelhos da Casa</h2>
+            <p class="panel-subtitle">Controle direto e melhor horário de uso</p>
+          </div>
+          <button type="button" class="btn-primary btn-sm" id="addApplianceBtn">+ Novo</button>
+        </div>
+
+        <div class="appliance-list" id="applianceList"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal: Adicionar / Editar Aparelho -->
+  <dialog class="modal" id="applianceModal">
+    <form class="modal-box" id="applianceForm">
+      <div class="modal-header">
+        <h3 id="applianceModalTitle">Novo Aparelho</h3>
+        <button type="button" class="icon-close" data-close="applianceModal" aria-label="Fechar">✕</button>
+      </div>
+
+      <input type="hidden" id="apId" />
+
+      <label class="field">
+        <span>Nome do aparelho</span>
+        <input type="text" id="apNome" placeholder="Ex.: Ar-condicionado" maxlength="36" required />
+      </label>
+
+      <div class="field-row">
+        <label class="field">
+          <span>Potência (Watts)</span>
+          <input type="number" id="apPotencia" min="1" max="25000" step="1" placeholder="1200" required />
+        </label>
+        <label class="field">
+          <span>Uso diário (horas)</span>
+          <input type="number" id="apDuracao" min="0.1" max="24" step="0.1" placeholder="2" required />
+        </label>
+      </div>
+
+      <label class="field">
+        <span>Tipo de uso</span>
+        <select id="apFlexivel">
+          <option value="true">Flexível (posso escolher a hora de ligar)</option>
+          <option value="false">Contínuo (fica ligado na rotina da casa)</option>
+        </select>
+      </label>
+
+      <label class="field" id="habitualFieldWrap">
+        <span>Horário em que costuma ligar (0h a 23h)</span>
+        <input type="number" id="apHabitual" min="0" max="23" step="1" value="19" />
+      </label>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-danger" id="deleteApplianceBtn" hidden>Remover</button>
+        <div class="modal-actions-right">
+          <button type="button" class="btn-ghost" data-close="applianceModal">Cancelar</button>
+          <button type="submit" class="btn-primary">Salvar</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Ajustes do Sistema + Link Mobile -->
+  <dialog class="modal" id="settingsModal">
+    <form class="modal-box" id="settingsForm">
+      <div class="modal-header">
+        <h3>Ajustes do Sistema</h3>
+        <button type="button" class="icon-close" data-close="settingsModal" aria-label="Fechar">✕</button>
+      </div>
+
+      <div class="mobile-access-box" id="mobileAccessBox">
+        <span class="mobile-access-label">Acesso pelo Celular (mesmo Wi-Fi)</span>
+        <div class="mobile-access-row">
+          <code id="lanUrlText">http://localhost:3000</code>
+          <button type="button" class="btn-ghost btn-xs" id="copyLanBtn">Copiar</button>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <label class="field">
+          <span>Painéis Solares (kWp)</span>
+          <input type="number" id="cfgKwp" min="0.1" max="100" step="0.1" required />
+        </label>
+        <label class="field">
+          <span>Tarifa Normal (R$/kWh)</span>
+          <input type="number" id="cfgTarifa" min="0.05" max="20" step="0.01" required />
+        </label>
+      </div>
+
+      <div class="field-row">
+        <label class="field">
+          <span>Início da Ponta (h)</span>
+          <input type="number" id="cfgPontaIni" min="0" max="23" step="1" required />
+        </label>
+        <label class="field">
+          <span>Fim da Ponta (h)</span>
+          <input type="number" id="cfgPontaFim" min="1" max="24" step="1" required />
+        </label>
+      </div>
+
+      <label class="field">
+        <span>Multiplicador no Horário de Ponta</span>
+        <input type="number" id="cfgMultPonta" min="1" max="10" step="0.1" required />
+      </label>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-ghost" id="resetDefaultBtn">Restaurar padrão</button>
+        <div class="modal-actions-right">
+          <button type="button" class="btn-ghost" data-close="settingsModal">Fechar</button>
+          <button type="submit" class="btn-primary">Aplicar</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/app.js"></script>
+</body>
+</html>
