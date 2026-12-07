@@ -1,0 +1,13 @@
+{
+  "name": "solarsync-web",
+  "version": "2.0.0",
+  "description": "Servidor de monitoramento e dashboard web responsivo do SolarSync",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/engine.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
