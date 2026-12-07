@@ -16,8 +16,8 @@ Requisitos: **Node.js 18+** (sem necessidade de instalar dependências externas)
 npm start
 ```
 
-- **No Notebook:** abra `http://localhost:3000`
-- **No Celular (mesma rede Wi-Fi):** abra o endereço da rede local exibido no terminal ou no menu **Ajustes** do painel (ex.: `http://192.168.x.x:3000`).
+- **No Notebook:** abra `http://localhost:3030`
+- **No Celular (mesma rede Wi-Fi):** abra o endereço da rede local exibido no terminal ou no menu **Ajustes** do painel (ex.: `http://192.168.x.x:3030`).
 
 Para rodar os testes automatizados do motor e da API:
 

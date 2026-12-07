@@ -68,17 +68,18 @@ function sendJson(res, statusCode, data) {
   res.end(body);
 }
 
-function createSolarSyncServer({ store = new StateStore(), port = 3000 } = {}) {
+function createSolarSyncServer({ store = new StateStore(), port = 3030 } = {}) {
   const sseClients = new Set();
 
   function getPayload() {
+    const activePort = server.address()?.port || port;
     const lanIp = getLanIp();
     const view = buildDashboardView(store.getState());
     return {
       ...view,
       network: {
-        localUrl: `http://localhost:${port}`,
-        lanUrl: lanIp ? `http://${lanIp}:${port}` : null
+        localUrl: `http://localhost:${activePort}`,
+        lanUrl: lanIp ? `http://${lanIp}:${activePort}` : null
       }
     };
   }
@@ -199,15 +200,26 @@ function createSolarSyncServer({ store = new StateStore(), port = 3000 } = {}) {
 }
 
 if (require.main === module) {
-  const port = Number(process.env.PORT) || 3000;
+  let port = Number(process.env.PORT) || 3030;
   const server = createSolarSyncServer({ port });
+
+  server.on('error', (err) => {
+    if (err.code === 'EADDRINUSE' && !process.env.PORT) {
+      port += 1;
+      server.listen(port, '0.0.0.0');
+    } else {
+      throw err;
+    }
+  });
+
   server.listen(port, '0.0.0.0', () => {
+    const boundPort = server.address().port;
     const lanIp = getLanIp();
     console.log('\n====================================================');
     console.log('  SolarSync - Servidor de Monitoramento Ativo');
-    console.log(`  Notebook: http://localhost:${port}`);
+    console.log(`  Notebook: http://localhost:${boundPort}`);
     if (lanIp) {
-      console.log(`  Celular (Wi-Fi): http://${lanIp}:${port}`);
+      console.log(`  Celular (Wi-Fi): http://${lanIp}:${boundPort}`);
     }
     console.log('====================================================\n');
   });
